@@ -1,0 +1,99 @@
+"use client";
+
+import { useEffect, useRef, type ReactNode } from "react";
+import { Card } from "@/components/ui/Card";
+import { CopyButton } from "@/components/ui/CopyButton";
+import { Skeleton } from "@/components/ui/Feedback";
+import type { FollowUpAnswer, ImproveResult } from "@/lib/schemas";
+import { FollowUps } from "./FollowUps";
+import { ScoreCompare } from "./ScoreCompare";
+
+interface ResultPanelProps {
+  result: ImproveResult;
+  loading: boolean;
+  onImproveAgain: (answers: FollowUpAnswer[]) => void;
+  /** Extra actions next to Copy, e.g. "Save". */
+  actions?: ReactNode;
+}
+
+export function ResultPanel({ result, loading, onImproveAgain, actions }: ResultPanelProps) {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  // Move focus to the new result so keyboard and screen-reader users land on it.
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, [result]);
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]" aria-busy={loading}>
+      <Card className="min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 ref={headingRef} tabIndex={-1} className="text-lg font-semibold tracking-tight">
+            Your improved prompt
+          </h2>
+          <div className="flex flex-wrap gap-2">
+            {actions}
+            <CopyButton text={result.improvedPrompt} variant="primary" />
+          </div>
+        </div>
+        <pre className="mt-4 max-h-[32rem] overflow-auto whitespace-pre-wrap break-words rounded-xl border border-border bg-surface-muted p-4 font-mono text-sm leading-relaxed">
+          {result.improvedPrompt}
+        </pre>
+
+        <section aria-labelledby="changes-heading" className="mt-6">
+          <h3 id="changes-heading" className="text-sm font-semibold">
+            What I changed and why
+          </h3>
+          <ul className="mt-3 space-y-3">
+            {result.changes.map((c) => (
+              <li key={c.change} className="flex gap-3 text-sm">
+                <span aria-hidden="true" className="mt-0.5 text-accent">
+                  ✓
+                </span>
+                <span>
+                  <span className="font-medium">{c.change}</span>
+                  <span className="text-muted">: {c.why}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </Card>
+
+      <div className="space-y-6">
+        <Card>
+          <ScoreCompare original={result.scores.original} improved={result.scores.improved} />
+        </Card>
+        <Card>
+          {/* key resets the answers whenever a new set of questions arrives */}
+          <FollowUps key={result.followUpQuestions.join("|")} questions={result.followUpQuestions} loading={loading} onImproveAgain={onImproveAgain} />
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+export function ResultSkeleton() {
+  return (
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]" role="status" aria-label="Improving your prompt">
+      <Card className="space-y-4">
+        <Skeleton className="h-6 w-48" />
+        <Skeleton className="h-48 w-full" />
+        <Skeleton className="h-4 w-3/4" />
+        <Skeleton className="h-4 w-2/3" />
+      </Card>
+      <div className="space-y-6">
+        <Card className="space-y-3">
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-2.5 w-full" />
+          <Skeleton className="h-2.5 w-full" />
+        </Card>
+        <Card className="space-y-3">
+          <Skeleton className="h-4 w-32" />
+          <Skeleton className="h-16 w-full" />
+        </Card>
+      </div>
+      <span className="sr-only">Improving your prompt…</span>
+    </div>
+  );
+}
