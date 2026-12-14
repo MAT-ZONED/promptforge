@@ -25,7 +25,7 @@ interface LivePreviewProps {
 export function LivePreview({ prompt, titleFrom, hasTask, settings, onSettingsChange, polishing, onPolish, onClear }: LivePreviewProps) {
   const tooLong = prompt.length > LIMITS.promptMaxChars;
   const polishBlocker = !hasTask
-    ? "Fill in the Task step to polish with AI."
+    ? "Fill in the Task step to polish it."
     : tooLong
       ? `Polishing works up to ${LIMITS.promptMaxChars.toLocaleString("en-US")} characters. Shorten your prompt a little.`
       : null;
@@ -62,7 +62,7 @@ export function LivePreview({ prompt, titleFrom, hasTask, settings, onSettingsCh
       <div className="mt-4 flex flex-col gap-2 sm:flex-row">
         <Button onClick={onPolish} disabled={polishing || Boolean(polishBlocker)} className="flex-1" aria-describedby={polishBlocker ? "polish-blocker" : undefined}>
           {polishing && <Spinner />}
-          {polishing ? "Polishing…" : "✦ Polish with AI"}
+          {polishing ? "Polishing…" : "✦ Polish"}
         </Button>
         <Button variant="ghost" onClick={onClear} disabled={!prompt}>
           Start over

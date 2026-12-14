@@ -1,8 +1,9 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
+import { improveBasic } from "@/lib/basic-improver";
 import type { ImproveRequest, ImproveResult } from "@/lib/schemas";
-import { getAiConfig, supportsServerFallback } from "./config";
+import { getAiConfig, supportsServerFallback, type AiConfig } from "./config";
 import { ModelOutputSchema, parseModelOutput } from "./parse-output";
 import { IMPROVER_SYSTEM_PROMPT } from "./system-prompt";
 import { buildUserMessage } from "./user-message";
@@ -30,13 +31,31 @@ function getClient(apiKey: string): Anthropic {
   return client;
 }
 
+/**
+ * Improves a prompt with Claude when ANTHROPIC_API_KEY is set, otherwise with the free built-in
+ * rule-based improver. If the AI is unavailable (bad key, outage, unreadable output) it also falls
+ * back to the built-in improver so the site keeps working. Refusals are never sent to the fallback.
+ */
 export async function improvePrompt(req: ImproveRequest): Promise<ImproveResult> {
   const config = getAiConfig();
-  if (!config.ANTHROPIC_API_KEY) {
-    throw new ImproveError("not_configured", 500, "The server isn't set up yet: ANTHROPIC_API_KEY is missing.");
+  if (!config.ANTHROPIC_API_KEY) return improveBasic(req);
+  try {
+    return await improveWithAi(req, config.ANTHROPIC_API_KEY, config.ANTHROPIC_MODEL, config.ANTHROPIC_EFFORT);
+  } catch (error) {
+    if (error instanceof ImproveError && error.code === "refused") throw error;
+    console.warn("[improve] AI unavailable, using the built-in improver:", error instanceof Error ? error.message : error);
+    return improveBasic(req);
   }
-  const anthropic = getClient(config.ANTHROPIC_API_KEY);
-  const fallback = supportsServerFallback(config.ANTHROPIC_MODEL);
+}
+
+async function improveWithAi(
+  req: ImproveRequest,
+  apiKey: string,
+  model: string,
+  effort: AiConfig["ANTHROPIC_EFFORT"],
+): Promise<ImproveResult> {
+  const anthropic = getClient(apiKey);
+  const fallback = supportsServerFallback(model);
   const userMessage = buildUserMessage(req);
 
   let lastReason = "";
@@ -44,11 +63,11 @@ export async function improvePrompt(req: ImproveRequest): Promise<ImproveResult>
     let response: Anthropic.Beta.BetaMessage;
     try {
       response = await anthropic.beta.messages.create({
-        model: config.ANTHROPIC_MODEL,
+        model,
         max_tokens: 8000,
         system: IMPROVER_SYSTEM_PROMPT,
         messages: [{ role: "user", content: userMessage }],
-        output_config: { effort: config.ANTHROPIC_EFFORT, format: betaZodOutputFormat(ModelOutputSchema) },
+        output_config: { effort, format: betaZodOutputFormat(ModelOutputSchema) },
         ...(fallback ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
       });
     } catch (error) {
@@ -63,7 +82,7 @@ export async function improvePrompt(req: ImproveRequest): Promise<ImproveResult>
       .flatMap((block) => (block.type === "text" ? [block.text] : []))
       .join("");
     const parsed = parseModelOutput(text);
-    if (parsed.ok) return parsed.result;
+    if (parsed.ok) return { ...parsed.result, mode: "ai" };
 
     lastReason = response.stop_reason === "max_tokens" ? "Output was cut off at max_tokens." : parsed.reason;
     console.warn(`[improve] attempt ${attempt} unusable: ${lastReason}`);

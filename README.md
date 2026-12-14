@@ -6,8 +6,8 @@ PromptForge helps everyday people write better prompts for AI tools such as Chat
 
 ## Features
 
-- **Prompt Improver** (home page): rewrites your prompt with Claude and shows the improved prompt, what changed and why, a before/after clarity score, and follow-up questions. Answer them and press **Improve again** to refine it.
-- **Guided Builder**: a six-step wizard (Role, Task, Context, Format, Constraints, Examples) with plain-English help, a live preview, and **Polish with AI**.
+- **Prompt Improver** (home page): rewrites your prompt (with Claude, or free built-in rules when no API key is set) and shows the improved prompt, what changed and why, a before/after clarity score, and follow-up questions. Answer them and press **Improve again** to refine it.
+- **Guided Builder**: a six-step wizard (Role, Task, Context, Format, Constraints, Examples) with plain-English help, a live preview, and **Polish**, which runs the assembled prompt through the improver.
 - **Template Library**: 29 starter templates across 7 categories, with search, category filters, **Use this template** (opens in the Builder) and **Copy**.
 - **Learn**: six principles of good prompting, each with a weak vs. strong example.
 - **My Prompts**: save prompts with a title and tags; view, copy, rename and delete them. Stored in the browser (localStorage), no login needed.
@@ -19,22 +19,27 @@ Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Zod · Anthropic Type
 
 ## Getting started
 
-Requirements: Node.js 20.9 or newer (tested on Node 24) and an [Anthropic API key](https://console.anthropic.com/settings/keys).
+Requirements: Node.js 20.9 or newer (tested on Node 24). An [Anthropic API key](https://console.anthropic.com/settings/keys) is optional.
+
+### AI mode and basic mode
+
+- **Basic mode (no key, free):** with no `ANTHROPIC_API_KEY`, the improver uses built-in rules (`src/lib/basic-improver.ts`). It adds a role, a clear task, missing-context [PLACEHOLDERS], a suggested format, your chosen tone and length, and ground rules; scores clarity with simple checks; and asks about what is missing. It organises what you wrote rather than truly rewriting it.
+- **AI mode (with a key):** Claude rewrites the prompt. If the AI is unavailable (bad key, outage), the site falls back to basic mode automatically.
 
 ```bash
 npm install
 cp .env.example .env.local    # Windows PowerShell: Copy-Item .env.example .env.local
-# then edit .env.local and set ANTHROPIC_API_KEY
+# optional: edit .env.local and set ANTHROPIC_API_KEY for AI mode
 npm run dev
 ```
 
-Open http://localhost:3000. Everything except the AI features (Improve, Polish with AI) works without a key.
+Open http://localhost:3000. Everything works without a key; Improve and Polish use basic mode.
 
 ### Environment variables
 
 | Variable | Required | Default | What it does |
 | --- | --- | --- | --- |
-| `ANTHROPIC_API_KEY` | Yes | – | Your Anthropic API key. Read only on the server; never sent to the browser. |
+| `ANTHROPIC_API_KEY` | No | – | Your Anthropic API key. Leave it out for the free basic mode. Read only on the server; never sent to the browser. |
 | `ANTHROPIC_MODEL` | No | `claude-opus-5-5` | Claude model used to rewrite prompts. `claude-sonnet-5-5` or `claude-haiku-5-5` are cheaper. |
 | `ANTHROPIC_EFFORT` | No | `low` | How much the model thinks: `low`, `medium`, `high`, `xhigh`, `max`. Higher is slower and costs more. |
 | `NEXT_PUBLIC_SITE_URL` | No | `http://localhost:3000` | Your public URL, used for Open Graph images, `robots.txt` and the sitemap. |
@@ -55,8 +60,8 @@ Open http://localhost:3000. Everything except the AI features (Improve, Polish w
 
 1. **Rate limit**: 10 requests per minute per IP (in memory).
 2. **Validation**: the body is checked with Zod (`ImproveRequestSchema`); prompts are limited to 4,000 characters, and errors come back as friendly messages.
-3. **Model call**: Claude is asked for structured JSON output. If a request is declined for safety reasons, the API's server-side fallback retries on a suitable model where the chosen model supports it.
-4. **Safe parsing**: the reply is parsed and validated with Zod; scores are clamped and lists trimmed. Malformed output is retried once, then the user gets a clear error.
+3. **Improve**: with no API key, the built-in rule-based improver runs. Otherwise Claude is asked for structured JSON output. If a request is declined for safety reasons, the API's server-side fallback retries on a suitable model where the chosen model supports it. If the AI is unavailable, it falls back to the built-in improver.
+4. **Safe parsing**: the reply is parsed and validated with Zod; scores are clamped and lists trimmed. Malformed output is retried once, then the built-in improver takes over.
 
 Every response has the shape `{ ok: true, result } | { ok: false, error: { code, message } }`.
 
@@ -136,7 +141,7 @@ The palette lives in CSS variables at the top of `src/app/globals.css` (light an
 
 1. Push the project to GitHub, GitLab or Bitbucket.
 2. In Vercel, choose **Add New → Project** and import the repository. The Next.js defaults are correct; no build settings need changing.
-3. Under **Environment Variables**, add `ANTHROPIC_API_KEY` (and optionally `ANTHROPIC_MODEL`, `ANTHROPIC_EFFORT`), plus `NEXT_PUBLIC_SITE_URL` set to your production URL, e.g. `https://promptforge.vercel.app`.
+3. Optional: under **Environment Variables**, add `ANTHROPIC_API_KEY` for AI mode (and optionally `ANTHROPIC_MODEL`, `ANTHROPIC_EFFORT`), and `NEXT_PUBLIC_SITE_URL` set to your production URL, e.g. `https://promptforge.vercel.app`.
 4. Deploy. Later pushes to your main branch redeploy automatically.
 
 Or from the command line: `npm i -g vercel`, then `vercel` (preview) and `vercel --prod`, adding the variables with `vercel env add`.

@@ -49,6 +49,8 @@ export const ImproveResultSchema = z.object({
     .max(8),
   scores: z.object({ original: score, improved: score }),
   followUpQuestions: z.array(z.string().trim().min(1)).max(3),
+  /** "ai": rewritten by Claude. "basic": the built-in, rule-based improver (no API key needed). */
+  mode: z.enum(["ai", "basic"]).optional(),
 });
 
 export type ImproveResult = z.infer<typeof ImproveResultSchema>;

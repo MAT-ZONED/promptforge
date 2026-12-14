@@ -9,7 +9,7 @@ export type ImproveState =
   | { status: "success"; result: ImproveResult; request: ImproveRequest }
   | { status: "error"; message: string; previous?: ImproveResult };
 
-/** Calls /api/improve. Shared by the home page improver and the Builder's "Polish with AI". */
+/** Calls /api/improve. Shared by the home page improver and the Builder's "Polish". */
 export function useImprove() {
   const [state, setState] = useState<ImproveState>({ status: "idle" });
   const controller = useRef<AbortController | null>(null);

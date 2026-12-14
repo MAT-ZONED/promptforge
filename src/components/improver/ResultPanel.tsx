@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { Card } from "@/components/ui/Card";
 import { CopyButton } from "@/components/ui/CopyButton";
+import { PromptText } from "@/components/templates/PromptText";
 import { Skeleton } from "@/components/ui/Feedback";
 import type { FollowUpAnswer, ImproveResult } from "@/lib/schemas";
 import { FollowUps } from "./FollowUps";
@@ -36,9 +37,15 @@ export function ResultPanel({ result, loading, onImproveAgain, actions }: Result
             <CopyButton text={result.improvedPrompt} variant="primary" />
           </div>
         </div>
-        <pre className="mt-4 max-h-[32rem] overflow-auto whitespace-pre-wrap break-words rounded-xl border border-border bg-surface-muted p-4 font-mono text-sm leading-relaxed">
-          {result.improvedPrompt}
-        </pre>
+        {result.mode === "basic" && (
+          <p className="mt-3 text-sm text-muted">
+            Improved with built-in rules (no AI). Replace the highlighted [PLACEHOLDERS] with your details, or answer the questions to fill them in.
+          </p>
+        )}
+        <PromptText
+          text={result.improvedPrompt}
+          className="mt-4 max-h-[32rem] overflow-auto rounded-xl border border-border bg-surface-muted p-4"
+        />
 
         <section aria-labelledby="changes-heading" className="mt-6">
           <h3 id="changes-heading" className="text-sm font-semibold">
