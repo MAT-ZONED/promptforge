@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function MyPromptsPage() {
   return (
     <>
-      <PageHeader title="My Prompts" description="Prompts you've saved. They're stored in this browser only, with no account needed." />
+      <PageHeader eyebrow="Your library" title={<>My <em>prompts</em></>} description="Prompts you've saved. They're stored in this browser only, with no account needed." />
       <PromptHistory />
     </>
   );

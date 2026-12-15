@@ -135,7 +135,7 @@ Edit `src/data/principles.ts`.
 
 ### Change colours
 
-The palette lives in CSS variables at the top of `src/app/globals.css` (light and dark). There is one accent colour: change `--accent` and its related variables.
+The "ember and ink" palette lives in CSS variables at the top of `src/app/globals.css` (light and dark). There is one accent colour: change `--accent` and its related variables. Fonts (Instrument Serif for headings, Hanken Grotesk for text, JetBrains Mono for prompts) are set in `src/app/layout.tsx`.
 
 ## Deploying to Vercel
 

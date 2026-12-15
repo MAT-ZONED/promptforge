@@ -27,7 +27,7 @@ export function StepPanel({ step, index, value, onChange, onBack, onNext, headin
         Step {index + 1} of {BUILDER_STEPS.length}
         {step.optional && <span className="text-muted"> · optional</span>}
       </p>
-      <h2 ref={headingRef} tabIndex={-1} className="mt-1 text-xl font-semibold tracking-tight">
+      <h2 ref={headingRef} tabIndex={-1} className="mt-1 font-display text-3xl tracking-tight">
         {step.question}
       </h2>
       <p className="mt-2 text-muted">{step.explanation}</p>

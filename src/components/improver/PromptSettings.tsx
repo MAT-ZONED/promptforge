@@ -38,7 +38,7 @@ export function PromptSettings({
   const set = <K extends keyof PromptSettingsValue>(key: K) => (v: PromptSettingsValue[K]) => onChange({ ...value, [key]: v });
 
   return (
-    <fieldset className={cn("grid grid-cols-1 gap-4 sm:grid-cols-2", layout === "wide" && "lg:grid-cols-4")}>
+    <fieldset className={cn("grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-4", layout === "wide" && "lg:grid-cols-4")}>
       <legend className="sr-only">Optional settings</legend>
       <SelectField id={`${idPrefix}-ai`} label="Which AI?" value={value.targetAI} options={TARGET_AIS} onValueChange={set("targetAI")} />
       <SelectField id={`${idPrefix}-goal`} label="Goal" value={value.goal} options={GOALS} onValueChange={set("goal")} />

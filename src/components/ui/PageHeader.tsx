@@ -1,10 +1,23 @@
 import type { ReactNode } from "react";
 
-export function PageHeader({ title, description }: { title: ReactNode; description?: ReactNode }) {
+/**
+ * Page title block. Wrap a word of the title in <em> to set it in the ember italic,
+ * e.g. title={<>Learn to <em>prompt</em></>}.
+ */
+export function PageHeader({ eyebrow, title, description }: { eyebrow?: string; title: ReactNode; description?: ReactNode }) {
   return (
-    <header className="mb-8 max-w-2xl">
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
-      {description && <p className="mt-3 text-base text-muted sm:text-lg">{description}</p>}
+    <header className="relative isolate mb-10 max-w-3xl animate-rise">
+      <div aria-hidden="true" className="ember-glow pointer-events-none absolute -inset-x-24 -top-24 -z-10 h-72 blur-2xl" />
+      {eyebrow && (
+        <p className="eyebrow mb-4 flex items-center gap-2 text-muted">
+          <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
+          {eyebrow}
+        </p>
+      )}
+      <h1 className="font-display text-[2.6rem] leading-[1.02] tracking-[-0.015em] text-balance sm:text-6xl [&_em]:text-accent">
+        {title}
+      </h1>
+      {description && <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted text-pretty">{description}</p>}
     </header>
   );
 }

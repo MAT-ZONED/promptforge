@@ -56,7 +56,7 @@ export function PromptDetailsDialog({ heading, submitLabel, initialTitle, initia
       className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-2xl border border-border bg-surface p-0 text-text shadow-xl backdrop:bg-black/40"
     >
       <form onSubmit={submit} className="p-6" noValidate>
-        <h2 id={`${id}-heading`} className="text-lg font-semibold tracking-tight">
+        <h2 id={`${id}-heading`} className="font-display text-2xl tracking-tight">
           {heading}
         </h2>
 

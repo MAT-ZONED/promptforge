@@ -33,7 +33,7 @@ export function LivePreview({ prompt, titleFrom, hasTask, settings, onSettingsCh
   return (
     <Card className="lg:sticky lg:top-24">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold tracking-tight">Live preview</h2>
+        <h2 className="font-display text-2xl tracking-tight">Live preview</h2>
         <div className="flex flex-wrap gap-2">
           <SaveButton prompt={prompt} source="builder" titleFrom={titleFrom} />
           <CopyButton text={prompt} />

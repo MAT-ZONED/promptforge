@@ -12,7 +12,8 @@ export default function BuilderPage() {
   return (
     <>
       <PageHeader
-        title="Guided Builder"
+        eyebrow="Guided builder"
+        title={<>Build it <em>step by step</em></>}
         description="Answer a few simple questions and watch your prompt take shape. Only the Task step is required."
       />
       {/* Reading ?template= needs the URL, so the static shell shows a skeleton until it hydrates. */}

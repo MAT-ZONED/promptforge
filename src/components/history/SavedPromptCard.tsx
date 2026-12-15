@@ -25,7 +25,7 @@ export function SavedPromptCard({ item, onError }: { item: SavedPrompt; onError:
     <article aria-labelledby={headingId} className="rounded-2xl border border-border bg-surface p-5 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 id={headingId} className="break-words text-base font-semibold tracking-tight">
+          <h2 id={headingId} className="break-words font-display text-2xl leading-tight tracking-tight">
             {item.title}
           </h2>
           <p className="mt-0.5 text-sm text-muted">

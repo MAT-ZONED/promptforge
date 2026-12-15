@@ -29,7 +29,7 @@ export function FollowUps({ questions, loading, onImproveAgain }: FollowUpsProps
 
   return (
     <form onSubmit={submit} aria-labelledby={`${baseId}-heading`}>
-      <h3 id={`${baseId}-heading`} className="text-sm font-semibold">
+      <h3 id={`${baseId}-heading`} className="font-display text-2xl tracking-tight">
         Make it even better
       </h3>
       {questions.length > 0 ? (

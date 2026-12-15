@@ -61,11 +61,11 @@ export function Improver() {
 
   return (
     <div className="space-y-8">
-      <Card>
-        <form onSubmit={submit} noValidate className="space-y-5">
-          <div>
-            <Label htmlFor="prompt-input" className="text-base">
-              Paste your rough prompt or describe what you want
+      <Card className="overflow-hidden p-0 transition-[border-color,box-shadow] focus-within:border-accent/50 focus-within:shadow-lift sm:p-0">
+        <form onSubmit={submit} noValidate>
+          <div className="px-5 pt-5 sm:px-7 sm:pt-6">
+            <Label htmlFor="prompt-input" className="eyebrow mb-3 text-muted">
+              Your rough prompt
             </Label>
             <Textarea
               id="prompt-input"
@@ -75,49 +75,52 @@ export function Improver() {
                 if (inputError) setInputError(null);
               }}
               onKeyDown={onKeyDown}
-              rows={6}
+              rows={5}
               placeholder="e.g. write an email to my landlord about the broken heater"
               aria-invalid={Boolean(inputError) || tooLong}
               aria-describedby="prompt-hint prompt-count"
-              className="min-h-40 text-base"
+              className="min-h-36 resize-y rounded-none border-0 bg-transparent px-0 text-lg shadow-none hover:border-0 focus-visible:ring-0 sm:text-xl"
             />
-            <div className="mt-1.5 flex flex-wrap items-start justify-between gap-2">
-              <Hint id="prompt-hint" className="mt-0">
-                Messy is fine. Press Ctrl+Enter to submit.
-              </Hint>
-              <p id="prompt-count" className={cn("text-sm tabular-nums", tooLong ? "font-medium text-danger" : "text-muted")}>
-                {prompt.length.toLocaleString("en-US")} / {LIMITS.promptMaxChars.toLocaleString("en-US")}
-              </p>
-            </div>
             {inputError && (
               <p role="alert" className="mt-1 text-sm font-medium text-danger">
                 {inputError}
               </p>
             )}
+            {!prompt && (
+              <div className="mt-3 flex flex-wrap items-center gap-2 pb-1 text-sm">
+                <span className="text-muted">Try</span>
+                {EXAMPLES.map((ex) => (
+                  <button
+                    key={ex}
+                    type="button"
+                    onClick={() => setPrompt(ex)}
+                    className="rounded-full border border-border bg-surface-muted/60 px-3 py-1 text-muted transition-colors hover:border-accent/50 hover:bg-accent-soft hover:text-accent-soft-fg"
+                  >
+                    {ex}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
-          {!prompt && (
-            <div className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="text-muted">Try:</span>
-              {EXAMPLES.map((ex) => (
-                <button
-                  key={ex}
-                  type="button"
-                  onClick={() => setPrompt(ex)}
-                  className="rounded-full border border-border px-3 py-1 text-muted hover:border-accent hover:text-text"
-                >
-                  {ex}
-                </button>
-              ))}
+          <div className="mt-5 border-t border-border bg-surface-muted/45 px-5 py-5 sm:px-7">
+            <PromptSettings idPrefix="improve" value={settings} onChange={setSettings} />
+          </div>
+
+          <div className="flex flex-col-reverse gap-3 border-t border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+            <div className="flex items-center gap-4 text-sm">
+              <Hint id="prompt-hint" className="mt-0 hidden sm:block">
+                <kbd className="rounded border border-border bg-surface-muted px-1.5 py-0.5 font-mono text-xs">Ctrl</kbd>{" "}
+                <kbd className="rounded border border-border bg-surface-muted px-1.5 py-0.5 font-mono text-xs">Enter</kbd> to submit
+              </Hint>
+              <p id="prompt-count" className={cn("font-mono text-xs tabular-nums", tooLong ? "font-medium text-danger" : "text-muted")}>
+                {prompt.length.toLocaleString("en-US")} / {LIMITS.promptMaxChars.toLocaleString("en-US")}
+              </p>
             </div>
-          )}
-
-          <PromptSettings idPrefix="improve" value={settings} onChange={setSettings} />
-
-          <div className="flex justify-end">
             <Button type="submit" size="lg" disabled={loading} className="w-full sm:w-auto">
               {loading && <Spinner />}
               {loading ? "Improving…" : "Improve my prompt"}
+              {!loading && <span aria-hidden="true">→</span>}
             </Button>
           </div>
         </form>

@@ -24,7 +24,7 @@ export function StepNav({ current, fields, onSelect }: StepNavProps) {
                 className={cn(
                   "flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors",
                   active
-                    ? "border-accent bg-accent text-accent-fg"
+                    ? "border-ink bg-ink text-ink-fg"
                     : "border-border bg-surface text-muted hover:border-accent hover:text-text",
                 )}
               >
@@ -32,7 +32,7 @@ export function StepNav({ current, fields, onSelect }: StepNavProps) {
                   aria-hidden="true"
                   className={cn(
                     "grid size-5 place-items-center rounded-full text-xs",
-                    active ? "bg-accent-fg/20" : done ? "bg-accent-soft text-accent-soft-fg" : "bg-surface-muted",
+                    active ? "bg-accent text-accent-fg" : done ? "bg-accent-soft text-accent-soft-fg" : "bg-surface-muted",
                   )}
                 >
                   {done && !active ? "✓" : i + 1}

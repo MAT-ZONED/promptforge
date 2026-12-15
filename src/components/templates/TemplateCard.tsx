@@ -10,9 +10,9 @@ export function TemplateCard({ template }: { template: PromptTemplate }) {
   const headingId = `template-${template.id}`;
 
   return (
-    <article aria-labelledby={headingId} className="flex w-full flex-col rounded-2xl border border-border bg-surface p-5 shadow-sm">
+    <article aria-labelledby={headingId} className="flex w-full flex-col rounded-[1.25rem] border border-border bg-surface p-5 shadow-card transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-lift sm:p-6">
       <div className="flex items-start justify-between gap-3">
-        <h2 id={headingId} className="text-base font-semibold tracking-tight">
+        <h2 id={headingId} className="font-display text-[1.6rem] leading-tight tracking-tight">
           {template.title}
         </h2>
         <Badge className="shrink-0">{categoryLabel(template.category)}</Badge>

@@ -44,7 +44,7 @@ export function Alert({
 export function Badge({ className, ...props }: ComponentProps<"span">) {
   return (
     <span
-      className={cn("inline-flex items-center rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent-soft-fg", className)}
+      className={cn("inline-flex items-center rounded-full border border-accent/15 bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent-soft-fg", className)}
       {...props}
     />
   );
@@ -52,8 +52,8 @@ export function Badge({ className, ...props }: ComponentProps<"span">) {
 
 export function EmptyState({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-dashed border-border px-6 py-12 text-center">
-      <p className="text-base font-semibold">{title}</p>
+    <div className="rounded-[1.25rem] border border-dashed border-border-strong/70 bg-surface/50 px-6 py-14 text-center">
+      <p className="font-display text-3xl tracking-tight">{title}</p>
       {children && <div className="mx-auto mt-2 max-w-md text-sm text-muted">{children}</div>}
       {action && <div className="mt-5 flex justify-center">{action}</div>}
     </div>

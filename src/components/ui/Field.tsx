@@ -2,10 +2,10 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 const control =
-  "w-full rounded-xl border border-border bg-surface px-3 text-text placeholder:text-muted/70 focus-visible:border-accent aria-[invalid=true]:border-danger";
+  "w-full rounded-xl border border-border bg-surface px-3.5 text-text shadow-[inset_0_1px_2px_rgb(0_0_0/0.03)] transition-[border-color,box-shadow] placeholder:text-muted/70 hover:border-border-strong focus-visible:border-accent focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/15 aria-[invalid=true]:border-danger";
 
 export function Label({ className, ...props }: ComponentProps<"label">) {
-  return <label className={cn("mb-1.5 block text-sm font-medium", className)} {...props} />;
+  return <label className={cn("mb-1.5 block text-sm font-medium text-text/90", className)} {...props} />;
 }
 
 export function Hint({ className, ...props }: ComponentProps<"p">) {

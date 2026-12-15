@@ -26,10 +26,10 @@ export function ResultPanel({ result, loading, onImproveAgain, actions }: Result
   }, [result]);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]" aria-busy={loading}>
+    <div className="grid animate-rise items-start gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]" aria-busy={loading}>
       <Card className="min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 ref={headingRef} tabIndex={-1} className="text-lg font-semibold tracking-tight">
+          <h2 ref={headingRef} tabIndex={-1} className="font-display text-3xl tracking-tight">
             Your improved prompt
           </h2>
           <div className="flex flex-wrap gap-2">
@@ -38,28 +38,28 @@ export function ResultPanel({ result, loading, onImproveAgain, actions }: Result
           </div>
         </div>
         {result.mode === "basic" && (
-          <p className="mt-3 text-sm text-muted">
+          <p className="mt-3 text-sm leading-relaxed text-muted">
             Improved with built-in rules (no AI). Replace the highlighted [PLACEHOLDERS] with your details, or answer the questions to fill them in.
           </p>
         )}
         <PromptText
           text={result.improvedPrompt}
-          className="mt-4 max-h-[32rem] overflow-auto rounded-xl border border-border bg-surface-muted p-4"
+          className="mt-5 max-h-[32rem] overflow-auto rounded-xl border border-border border-l-accent border-l-[3px] bg-surface-muted/60 p-5 text-[0.84rem]"
         />
 
-        <section aria-labelledby="changes-heading" className="mt-6">
-          <h3 id="changes-heading" className="text-sm font-semibold">
+        <section aria-labelledby="changes-heading" className="mt-8 border-t border-border pt-6">
+          <h3 id="changes-heading" className="eyebrow text-muted">
             What I changed and why
           </h3>
-          <ul className="mt-3 space-y-3">
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
             {result.changes.map((c) => (
-              <li key={c.change} className="flex gap-3 text-sm">
-                <span aria-hidden="true" className="mt-0.5 text-accent">
+              <li key={c.change} className="flex gap-3 rounded-xl border border-border/80 bg-bg/40 p-3.5 text-sm">
+                <span aria-hidden="true" className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-accent-soft text-[0.65rem] text-accent-soft-fg">
                   ✓
                 </span>
-                <span>
+                <span className="leading-relaxed">
                   <span className="font-medium">{c.change}</span>
-                  <span className="text-muted">: {c.why}</span>
+                  <span className="block text-muted">{c.why}</span>
                 </span>
               </li>
             ))}

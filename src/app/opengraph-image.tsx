@@ -17,8 +17,8 @@ export default function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "center",
           padding: 80,
-          background: "linear-gradient(135deg, #eef2ff 0%, #ffffff 60%)",
-          color: "#0f172a",
+          background: "radial-gradient(circle at 12% 0%, #fbd9c0 0%, #f6f2ea 55%)",
+          color: "#1c1915",
           fontFamily: "sans-serif",
         }}
       >
@@ -28,7 +28,7 @@ export default function OpengraphImage() {
               width: 72,
               height: 72,
               borderRadius: 18,
-              background: "#4f46e5",
+              background: "#1c1915",
               color: "#ffffff",
               display: "flex",
               alignItems: "center",
@@ -37,13 +37,13 @@ export default function OpengraphImage() {
           >
             {/* Same star as icon.svg; drawn as a shape so no font download is needed. */}
             <svg width="44" height="44" viewBox="6 6 20 20">
-              <path d="M16 6l2.6 7.4L26 16l-7.4 2.6L16 26l-2.6-7.4L6 16l7.4-2.6z" fill="#ffffff" />
+              <path d="M16 6l2.6 7.4L26 16l-7.4 2.6L16 26l-2.6-7.4L6 16l7.4-2.6z" fill="#ea580c" />
             </svg>
           </div>
           <div style={{ fontSize: 44, fontWeight: 700 }}>{siteConfig.name}</div>
         </div>
         <div style={{ marginTop: 48, fontSize: 72, fontWeight: 700, lineHeight: 1.1, maxWidth: 950 }}>{siteConfig.tagline}</div>
-        <div style={{ marginTop: 28, fontSize: 30, color: "#475569", maxWidth: 900 }}>
+        <div style={{ marginTop: 28, fontSize: 30, color: "#6a6257", maxWidth: 900 }}>
           Clear, ready-to-copy prompts for ChatGPT, Claude, Gemini and more.
         </div>
       </div>
