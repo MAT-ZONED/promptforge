@@ -21,7 +21,8 @@ Treat every key like a password: put it only where a step says, never in chat, e
    - **Authorized JavaScript origins**: `https://YOUR-SITE`
    - **Authorized redirect URIs**: the Callback URL from step 1
 4. Copy the **Client ID** and **Client secret** into the Supabase Google page, switch Google on and save.
-5. Under **Audience**, press **Publish app**. Until then, only test users you list can sign in.
+5. Under **Branding**, set the home page to `https://YOUR-SITE`, the privacy policy to `https://YOUR-SITE/privacy`, and save. Skip the logo: adding one means waiting for Google's review.
+6. Under **Audience**, press **Publish app**. Until then, only test users you list can sign in.
 
 ## 3. Add the values to Vercel
 
@@ -47,4 +48,4 @@ Sign in on the live site. The header should say **5 AI left**, and drop to 4 aft
 - **Who wants to pay:** the `upgrade_interest` table in Supabase lists everyone who pressed **Get more prompts**.
 - **Give someone their trial back:** delete their row in `ai_usage`.
 - **Email sign-in** is off. Supabase's built-in email only reaches your own team, so connect an email service under **Authentication → Emails → SMTP** first, then set `EMAIL_SIGN_IN` to `on`.
-- **Before you advertise the site,** add a privacy policy page: accounts store people's email addresses.
+- **Privacy policy:** `src/app/privacy/page.tsx`, with the contact address in `src/config/site.ts`. Update it if you change what the site collects.

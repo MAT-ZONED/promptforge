@@ -33,6 +33,9 @@ export function SiteFooter() {
             <p className="mt-3 leading-relaxed text-text/80">
               Without an account, saved prompts stay in your browser. With one, they&apos;re stored in your account. AI rewrites are processed by Anthropic.
             </p>
+            <Link href="/privacy" className="mt-3 inline-block font-medium underline decoration-accent/50 underline-offset-4 hover:decoration-accent">
+              Privacy policy
+            </Link>
           </div>
         </div>
       </div>

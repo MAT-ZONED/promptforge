@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { signInWithEmail, signInWithGoogle, type SignInState } from "@/app/auth/actions";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -67,7 +68,13 @@ export function SignInPanel() {
           </form>
         ))}
 
-      <p className="text-sm text-muted">We store your email address, your saved prompts and how many AI prompts you&apos;ve used.</p>
+      <p className="text-sm text-muted">
+        We store your basic Google profile, your saved prompts and how many AI prompts you&apos;ve used. See our{" "}
+        <Link href="/privacy" className="underline underline-offset-2 hover:text-text">
+          privacy policy
+        </Link>
+        .
+      </p>
     </Card>
   );
 }
