@@ -6,19 +6,27 @@ import { Button } from "@/components/ui/Button";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { Badge } from "@/components/ui/Feedback";
 import type { SavedPrompt } from "@/lib/saved-prompts";
+import type { accountPrompts } from "./account-prompts";
 import { PromptDetailsDialog } from "./PromptDetailsDialog";
-import { promptStore } from "./prompt-store";
+import type { promptStore } from "./prompt-store";
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
 
-export function SavedPromptCard({ item, onError }: { item: SavedPrompt; onError: (message: string) => void }) {
+interface SavedPromptCardProps {
+  item: SavedPrompt;
+  /** Where this prompt lives: the browser or the signed-in account. */
+  store: typeof promptStore | typeof accountPrompts;
+  onError: (message: string | null) => void;
+}
+
+export function SavedPromptCard({ item, store, onError }: SavedPromptCardProps) {
   const [editing, setEditing] = useState(false);
   const headingId = `saved-${item.id}`;
 
-  function remove() {
+  async function remove() {
     if (!window.confirm(`Delete "${item.title}"? This can't be undone.`)) return;
-    const result = promptStore.remove(item.id);
-    if (!result.ok) onError(result.message);
+    const result = await store.remove(item.id);
+    onError(result.ok ? null : result.message);
   }
 
   return (
@@ -68,7 +76,7 @@ export function SavedPromptCard({ item, onError }: { item: SavedPrompt; onError:
           submitLabel="Save changes"
           initialTitle={item.title}
           initialTags={item.tags}
-          onSubmit={(title, tags) => promptStore.update(item.id, { title, tags })}
+          onSubmit={(title, tags) => store.update(item.id, { title, tags })}
           onClose={() => setEditing(false)}
         />
       )}

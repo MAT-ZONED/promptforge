@@ -31,7 +31,7 @@ export function SiteFooter() {
           <div>
             <p className="eyebrow text-muted">Privacy</p>
             <p className="mt-3 leading-relaxed text-text/80">
-              Free, no sign-up. Saved prompts stay in your browser; nothing is stored on our servers.
+              Without an account, saved prompts stay in your browser. With one, they&apos;re stored in your account. AI rewrites are processed by Anthropic.
             </p>
           </div>
         </div>

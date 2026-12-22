@@ -10,12 +10,13 @@ PromptForge helps everyday people write better prompts for AI tools such as Chat
 - **Guided Builder**: a six-step wizard (Role, Task, Context, Format, Constraints, Examples) with plain-English help, a live preview, and **Polish**, which runs the assembled prompt through the improver.
 - **Template Library**: 29 starter templates across 7 categories, with search, category filters, **Use this template** (opens in the Builder) and **Copy**.
 - **Learn**: six principles of good prompting, each with a weak vs. strong example.
-- **My Prompts**: save prompts with a title and tags; view, copy, rename and delete them. Stored in the browser (localStorage), no login needed.
+- **My Prompts**: save prompts with a title and tags; view, copy, rename and delete them. Stored in the browser, or in the account when signed in.
+- **Accounts and AI trial** (optional): Google sign-in, 5 free AI prompts per account, and a site-wide daily cap. See [SETUP-ACCOUNTS.md](SETUP-ACCOUNTS.md).
 - Light and dark mode, responsive, keyboard and screen-reader friendly.
 
 ## Tech stack
 
-Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Zod · Anthropic TypeScript SDK · Vitest
+Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Supabase (optional) · Zod · Anthropic TypeScript SDK · Vitest
 
 ## Getting started
 
@@ -25,6 +26,7 @@ Requirements: Node.js 20.9 or newer (tested on Node 24). An [Anthropic API key](
 
 - **Basic mode (no key, free):** with no `ANTHROPIC_API_KEY`, the improver uses built-in rules (`src/lib/basic-improver.ts`). It adds a role, a clear task, missing-context [PLACEHOLDERS], a suggested format, your chosen tone and length, and ground rules; scores clarity with simple checks; and asks about what is missing. It organises what you wrote rather than truly rewriting it.
 - **AI mode (with a key):** Claude rewrites the prompt. If the AI is unavailable (bad key, outage), the site falls back to basic mode automatically.
+- **AI mode with accounts:** once Supabase is set up, only signed-in people with trial prompts left get the AI. Everyone else gets basic mode. **Without accounts, an API key lets every visitor use the AI at your cost.**
 
 ```bash
 npm install
@@ -40,8 +42,11 @@ Open http://localhost:3000. Everything works without a key; Improve and Polish u
 | Variable | Required | Default | What it does |
 | --- | --- | --- | --- |
 | `ANTHROPIC_API_KEY` | No | – | Your Anthropic API key. Leave it out for the free basic mode. Read only on the server; never sent to the browser. |
-| `ANTHROPIC_MODEL` | No | `claude-opus-5-5` | Claude model used to rewrite prompts. `claude-sonnet-5-5` or `claude-haiku-5-5` are cheaper. |
+| `ANTHROPIC_MODEL` | No | `claude-haiku-5-5` | Claude model used to rewrite prompts. Haiku is the cheapest; `claude-sonnet-5-6` and `claude-opus-5-6` cost about 20 and 40 times more. |
 | `ANTHROPIC_EFFORT` | No | `low` | How much the model thinks: `low`, `medium`, `high`, `xhigh`, `max`. Higher is slower and costs more. |
+| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` | No | – | Turn on accounts and the AI trial. Set all three or none. Read only on the server. |
+| `AI_DAILY_LIMIT` | No | `200` | Most AI prompts the whole site uses per day, when accounts are on. |
+| `EMAIL_SIGN_IN` | No | `off` | Set to `on` once an email service is connected in Supabase. |
 | `NEXT_PUBLIC_SITE_URL` | No | `http://localhost:3000` | Your public URL, used for Open Graph images, `robots.txt` and the sitemap. |
 
 ### Scripts
@@ -60,10 +65,11 @@ Open http://localhost:3000. Everything works without a key; Improve and Polish u
 
 1. **Rate limit**: 10 requests per minute per IP (in memory).
 2. **Validation**: the body is checked with Zod (`ImproveRequestSchema`); prompts are limited to 4,000 characters, and errors come back as friendly messages.
-3. **Improve**: with no API key, the built-in rule-based improver runs. Otherwise Claude is asked for structured JSON output. If a request is declined for safety reasons, the API's server-side fallback retries on a suitable model where the chosen model supports it. If the AI is unavailable, it falls back to the built-in improver.
-4. **Safe parsing**: the reply is parsed and validated with Zod; scores are clamped and lists trimmed. Malformed output is retried once, then the built-in improver takes over.
+3. **Who gets the AI** (`src/lib/improve-for-visitor.ts`): with accounts on, one trial prompt is claimed in the database before the AI is called, and given back if the AI fails.
+4. **Improve**: with no API key, the built-in rule-based improver runs. Otherwise Claude is asked for structured JSON output. If a request is declined for safety reasons, the API's server-side fallback retries on a suitable model where the chosen model supports it. If the AI is unavailable, it falls back to the built-in improver.
+5. **Safe parsing**: the reply is parsed and validated with Zod; scores are clamped and lists trimmed. Malformed output is retried once, then the built-in improver takes over.
 
-Every response has the shape `{ ok: true, result } | { ok: false, error: { code, message } }`.
+Every response has the shape `{ ok: true, result, notice? } | { ok: false, error: { code, message } }`.
 
 ## Project structure
 
@@ -77,8 +83,10 @@ src/
     improver/              Improver form, result panel, scores, follow-ups, useImprove hook
     builder/               Wizard, step panel, live preview
     templates/             Template library and cards
-    history/               My Prompts list, save button, dialog, localStorage store
+    history/               My Prompts list, save button, dialog, browser and account stores
+    account/               Sign-in, account page, trial counter and notices
   config/site.ts           App name, tagline, nav
+  config/trial.ts          Number of free AI prompts
   config/metadata.ts       Page titles, descriptions and Open Graph/Twitter tags
   data/
     templates.ts           Template library content
@@ -89,11 +97,15 @@ src/
     ai/parse-output.ts     Validates and normalises the model's JSON
     ai/user-message.ts     Builds the message sent to the model
     ai/config.ts           Reads and validates AI env vars
+    account/               Session, trial counter, account API helpers
+    supabase/              Supabase settings and clients (server only)
+    improve-for-visitor.ts Decides who gets the AI
     builder.ts             Builder steps and assemblePrompt()
     schemas.ts             Zod schemas for API requests and responses
     rate-limit.ts          In-memory rate limiter
     saved-prompts.ts       Saved-prompt data helpers
     templates.ts           Template search/filter helpers
+supabase/schema.sql        Database tables, access rules and trial counter
 tests/                     Vitest tests
 ```
 
@@ -150,10 +162,7 @@ Or from the command line: `npm i -g vercel`, then `vercel` (preview) and `vercel
 
 ## Extending later
 
-The MVP has no accounts, payments or database. The code is set up so these can be added without touching the pages:
-
-- **Accounts and synced history**: My Prompts goes through `useSavedPrompts()` and `promptStore` in `src/components/history/prompt-store.ts`. Swap their localStorage internals for API calls.
-- **Database**: the saved-prompt shape and validation (`SavedPromptSchema`) are in `src/lib/saved-prompts.ts`, ready to reuse on the server.
+- **Payments**: not built. The `upgrade_interest` table records who asked for more prompts, and `claim_ai_prompt` in `supabase/schema.sql` is where a paid allowance would go.
 - **Translations**: user-facing option labels live in `src/lib/options.ts`, `src/data/*` and `src/config/site.ts`.
 
 ## Testing
@@ -162,4 +171,4 @@ The MVP has no accounts, payments or database. The code is set up so these can b
 npm test
 ```
 
-Tests cover request validation, model-output parsing (including malformed output), the rate limiter, the message sent to the model, prompt assembly, template data and search, and saved-prompt helpers.
+Tests cover request validation, model-output parsing (including malformed output), the rate limiter, the message sent to the model, prompt assembly, template data and search, saved-prompt helpers, who gets the AI, and the database rules (run on an in-memory Postgres).

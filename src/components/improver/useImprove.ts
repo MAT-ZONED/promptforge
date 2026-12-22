@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ImproveResponseSchema, type ImproveRequest, type ImproveResult } from "@/lib/schemas";
+import { refreshAccount } from "@/components/account/account-store";
+import { ImproveResponseSchema, type ImproveNotice, type ImproveRequest, type ImproveResult } from "@/lib/schemas";
 
 export type ImproveState =
   | { status: "idle" }
   | { status: "loading"; previous?: ImproveResult }
-  | { status: "success"; result: ImproveResult; request: ImproveRequest }
+  | { status: "success"; result: ImproveResult; notice?: ImproveNotice; request: ImproveRequest }
   | { status: "error"; message: string; previous?: ImproveResult };
 
 /** Calls /api/improve. Shared by the home page improver and the Builder's "Polish". */
@@ -35,7 +36,8 @@ export function useImprove() {
       if (!parsed.success) {
         setState({ status: "error", message: "We got an unexpected response. Please try again." });
       } else if (parsed.data.ok) {
-        setState({ status: "success", result: parsed.data.result, request });
+        setState({ status: "success", result: parsed.data.result, notice: parsed.data.notice, request });
+        void refreshAccount(); // the trial counter may have changed
       } else {
         setState({ status: "error", message: parsed.data.error.message });
       }

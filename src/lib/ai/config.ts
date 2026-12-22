@@ -3,7 +3,7 @@ import { z } from "zod";
 
 const EnvSchema = z.object({
   ANTHROPIC_API_KEY: z.string().trim().min(1).optional(),
-  ANTHROPIC_MODEL: z.string().trim().min(1).default("claude-opus-5-5"),
+  ANTHROPIC_MODEL: z.string().trim().min(1).default("claude-haiku-5-5"),
   ANTHROPIC_EFFORT: z.enum(["low", "medium", "high", "xhigh", "max"]).default("low"),
 });
 

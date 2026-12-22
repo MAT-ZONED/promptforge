@@ -55,9 +55,13 @@ export const ImproveResultSchema = z.object({
 
 export type ImproveResult = z.infer<typeof ImproveResultSchema>;
 
+/** Why a visitor got the built-in improver instead of the AI. */
+export const ImproveNoticeSchema = z.enum(["sign_in", "trial_used", "daily_limit", "unavailable"]);
+export type ImproveNotice = z.infer<typeof ImproveNoticeSchema>;
+
 /** Body of every /api/improve response. */
 export const ImproveResponseSchema = z.discriminatedUnion("ok", [
-  z.object({ ok: z.literal(true), result: ImproveResultSchema }),
+  z.object({ ok: z.literal(true), result: ImproveResultSchema, notice: ImproveNoticeSchema.optional() }),
   z.object({ ok: z.literal(false), error: z.object({ code: z.string(), message: z.string() }) }),
 ]);
 

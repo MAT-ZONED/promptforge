@@ -1,23 +1,25 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { ImproveNoticeAlert } from "@/components/account/ImproveNoticeAlert";
 import { Card } from "@/components/ui/Card";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { PromptText } from "@/components/templates/PromptText";
 import { Skeleton } from "@/components/ui/Feedback";
-import type { FollowUpAnswer, ImproveResult } from "@/lib/schemas";
+import type { FollowUpAnswer, ImproveNotice, ImproveResult } from "@/lib/schemas";
 import { FollowUps } from "./FollowUps";
 import { ScoreCompare } from "./ScoreCompare";
 
 interface ResultPanelProps {
   result: ImproveResult;
+  notice?: ImproveNotice;
   loading: boolean;
   onImproveAgain: (answers: FollowUpAnswer[]) => void;
   /** Extra actions next to Copy, e.g. "Save". */
   actions?: ReactNode;
 }
 
-export function ResultPanel({ result, loading, onImproveAgain, actions }: ResultPanelProps) {
+export function ResultPanel({ result, notice, loading, onImproveAgain, actions }: ResultPanelProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   // Move focus to the new result so keyboard and screen-reader users land on it.
@@ -37,6 +39,11 @@ export function ResultPanel({ result, loading, onImproveAgain, actions }: Result
             <CopyButton text={result.improvedPrompt} variant="primary" />
           </div>
         </div>
+        {notice && (
+          <div className="mt-4">
+            <ImproveNoticeAlert notice={notice} />
+          </div>
+        )}
         {result.mode === "basic" && (
           <p className="mt-3 text-sm leading-relaxed text-muted">
             Improved with built-in rules (no AI). Replace the highlighted [PLACEHOLDERS] with your details, or answer the questions to fill them in.

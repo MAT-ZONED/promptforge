@@ -31,6 +31,10 @@ function getClient(apiKey: string): Anthropic {
   return client;
 }
 
+export function isAiConfigured(): boolean {
+  return Boolean(getAiConfig().ANTHROPIC_API_KEY);
+}
+
 /**
  * Improves a prompt with Claude when ANTHROPIC_API_KEY is set, otherwise with the free built-in
  * rule-based improver. If the AI is unavailable (bad key, outage, unreadable output) it also falls

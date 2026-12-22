@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { AccountButton } from "@/components/account/AccountButton";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/cn";
 import { LogoMark } from "./Logo";
@@ -48,6 +49,7 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-1">
           <ThemeToggle />
+          <AccountButton onNavigate={() => setOpen(false)} />
           <button
             type="button"
             className="inline-flex size-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-muted hover:text-text md:hidden"

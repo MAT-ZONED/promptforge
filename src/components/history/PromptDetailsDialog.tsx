@@ -11,7 +11,7 @@ interface PromptDetailsDialogProps {
   submitLabel: string;
   initialTitle: string;
   initialTags: string[];
-  onSubmit: (title: string, tags: string[]) => StoreResult;
+  onSubmit: (title: string, tags: string[]) => StoreResult | Promise<StoreResult>;
   onClose: () => void;
 }
 
@@ -26,6 +26,7 @@ export function PromptDetailsDialog({ heading, submitLabel, initialTitle, initia
   const [title, setTitle] = useState(initialTitle);
   const [tags, setTags] = useState(initialTags.join(", "));
   const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -37,13 +38,16 @@ export function PromptDetailsDialog({ heading, submitLabel, initialTitle, initia
     ref.current?.close();
   }
 
-  function submit(e: FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault();
+    if (saving) return;
     if (!title.trim()) {
       setError("Please give it a title.");
       return;
     }
-    const result = onSubmit(title.trim(), parseTags(tags));
+    setSaving(true);
+    const result = await onSubmit(title.trim(), parseTags(tags));
+    setSaving(false);
     if (result.ok) close();
     else setError(result.message);
   }
@@ -92,7 +96,9 @@ export function PromptDetailsDialog({ heading, submitLabel, initialTitle, initia
           <Button variant="secondary" onClick={close}>
             Cancel
           </Button>
-          <Button type="submit">{submitLabel}</Button>
+          <Button type="submit" disabled={saving}>
+            {saving ? "Saving…" : submitLabel}
+          </Button>
         </div>
       </form>
     </dialog>

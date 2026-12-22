@@ -9,6 +9,7 @@ import { Hint, Label, Textarea } from "@/components/ui/Field";
 import { cn } from "@/lib/cn";
 import { LIMITS, type FollowUpAnswer } from "@/lib/schemas";
 import { EMPTY_SETTINGS, PromptSettings, settingsToRequest, type PromptSettingsValue } from "./PromptSettings";
+import { saveDraft, useDraft } from "./draft-store";
 import { ResultPanel, ResultSkeleton } from "./ResultPanel";
 import { useImprove } from "./useImprove";
 
@@ -19,7 +20,10 @@ const EXAMPLES = [
 ] as const;
 
 export function Improver() {
-  const [prompt, setPrompt] = useState("");
+  const draft = useDraft();
+  /** `null` until the visitor types, so a prompt from before signing in can be shown again. */
+  const [typed, setPrompt] = useState<string | null>(null);
+  const prompt = typed ?? draft;
   const [settings, setSettings] = useState<PromptSettingsValue>(EMPTY_SETTINGS);
   const [inputError, setInputError] = useState<string | null>(null);
   /** The prompt the current result was made from, so "Improve again" works even if the box was edited since. */
@@ -41,7 +45,9 @@ export function Improver() {
       return;
     }
     setInputError(null);
+    setPrompt(prompt);
     setSubmittedPrompt(prompt);
+    saveDraft(prompt);
     void improve({ prompt, ...settingsToRequest(settings) });
   }
 
@@ -137,6 +143,7 @@ export function Improver() {
           <div className={cn("transition-opacity", loading && "pointer-events-none opacity-60")}>
             <ResultPanel
               result={result}
+              notice={state.status === "success" ? state.notice : undefined}
               loading={loading}
               onImproveAgain={improveAgain}
               actions={<SaveButton prompt={result.improvedPrompt} source="improver" titleFrom={submittedPrompt} />}

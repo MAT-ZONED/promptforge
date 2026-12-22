@@ -10,10 +10,7 @@ import {
   type SavedPrompt,
 } from "@/lib/saved-prompts";
 
-/**
- * Browser storage for My Prompts (localStorage). To move to accounts + a database later,
- * keep this API (useSavedPrompts / promptStore) and swap the internals for API calls.
- */
+/** Browser storage for My Prompts (localStorage), used when nobody is signed in. Accounts use account-prompts.ts. */
 const STORAGE_KEY = "promptforge:saved-prompts";
 const CHANGE_EVENT = "promptforge:saved-prompts-changed";
 
@@ -82,6 +79,10 @@ export const promptStore = {
   },
 
   remove(id: string): StoreResult {
-    return write(getSnapshot().filter((p) => p.id !== id));
+    return promptStore.removeMany([id]);
+  },
+
+  removeMany(ids: string[]): StoreResult {
+    return write(getSnapshot().filter((p) => !ids.includes(p.id)));
   },
 };

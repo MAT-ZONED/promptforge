@@ -101,6 +101,7 @@ export function Builder({ initialFields, notice }: BuilderProps) {
             <div className={cn("transition-opacity", loading && "pointer-events-none opacity-60")}>
               <ResultPanel
                 result={result}
+                notice={state.status === "success" ? state.notice : undefined}
                 loading={loading}
                 onImproveAgain={improveAgain}
                 actions={<SaveButton prompt={result.improvedPrompt} source="builder" titleFrom={fields.task} />}

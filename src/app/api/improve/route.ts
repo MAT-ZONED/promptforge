@@ -1,4 +1,6 @@
-import { ImproveError, improvePrompt } from "@/lib/ai/improve";
+import { PRIVATE_HEADERS } from "@/lib/account/session";
+import { ImproveError } from "@/lib/ai/improve";
+import { improveForVisitor } from "@/lib/improve-for-visitor";
 import { createRateLimiter } from "@/lib/rate-limit";
 import { ImproveRequestSchema, firstIssueMessage, type ImproveResponse } from "@/lib/schemas";
 
@@ -49,8 +51,8 @@ export async function POST(request: Request) {
   }
 
   try {
-    const result = await improvePrompt(parsed.data);
-    return json({ ok: true, result }, 200);
+    const { result, notice } = await improveForVisitor(parsed.data);
+    return json({ ok: true, result, notice }, 200, PRIVATE_HEADERS);
   } catch (error) {
     if (error instanceof ImproveError) {
       return fail(error.code, error.message, error.status);

@@ -12,7 +12,7 @@ export default function HomePage() {
   return (
     <>
       <PageHeader
-        eyebrow="Prompt improver · free, no sign-up"
+        eyebrow="Prompt improver · free to try"
         title={
           <>
             Turn rough ideas into <em>prompts that work.</em>

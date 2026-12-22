@@ -19,7 +19,14 @@ export const SavedPromptSchema = z.object({
 });
 
 export type SavedPrompt = z.infer<typeof SavedPromptSchema>;
-export type NewSavedPrompt = Pick<SavedPrompt, "title" | "prompt" | "tags" | "source">;
+
+/** Longest prompt an account can store; matches the check in supabase/schema.sql. */
+const ACCOUNT_PROMPT_MAX_CHARS = 40_000;
+
+export const NewSavedPromptSchema = SavedPromptSchema.pick({ title: true, tags: true, source: true }).extend({
+  prompt: z.string().min(1).max(ACCOUNT_PROMPT_MAX_CHARS, "That prompt is too long to save."),
+});
+export type NewSavedPrompt = z.infer<typeof NewSavedPromptSchema>;
 
 /**
  * Parse stored JSON. Bad JSON gives an empty list; individual entries that don't
